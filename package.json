@@ -1,7 +1,7 @@
 {
   "name": "@jonaienq/pi",
-  "version": "0.1.0",
-  "description": "Pi extension and shell-command hook enforcing the jonaienq/agentic C23 CLI toolkit (crg, cfd, cdu, cawk, cjq, cyq, csd, cflock, ctypos, csed, csort, cuniq, cwc).",
+  "version": "0.2.0",
+  "description": "Pi extension and shell-command hook enforcing all 15 jonaienq/agentic C23 CLI tools (crg, cfd, cdu, cawk, cjq, cyq, cflock, csd, cjsonl, ctypos, cwt, csed, csort, cuniq, cwc).",
   "type": "module",
   "license": "MIT",
   "keywords": [

@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 import agenticToolsExtension from "../extensions/agentic-tools.ts";
-import { TOOLS, checkCommand, firstStandardTool, reason } from "../src/guard.ts";
+import { TOOLS, buildPromptHint, checkCommand, firstMatch, firstStandardTool, reason } from "../src/guard.ts";
 
 const ALL_INSTALLED = () => true;
 const NONE_INSTALLED = () => false;
@@ -61,10 +61,69 @@ describe("agentic-tools guard: tool coverage", () => {
   }
 });
 
+describe("agentic-tools guard: cwt & cjsonl subcommand/extension rules", () => {
+  it("redirects `git worktree list` (including with -C) to `cwt`", () => {
+    const m1 = firstMatch("git worktree list", { installed: ALL_INSTALLED, allow: new Set() });
+    assert.equal(m1?.tool, "git worktree list");
+    assert.equal(m1?.use, "cwt");
+
+    const m2 = firstMatch("git -C /tmp/repo worktree list --porcelain", { installed: ALL_INSTALLED, allow: new Set() });
+    assert.equal(m2?.tool, "git worktree list");
+    assert.equal(m2?.use, "cwt");
+  });
+
+  it("allows mutating git worktree subcommands and other git commands", () => {
+    for (const cmd of [
+      "git worktree add ../wt branch",
+      "git worktree remove ../wt",
+      "git worktree prune",
+      "git status --porcelain",
+      "git grep foo",
+    ]) {
+      assert.equal(firstMatch(cmd, { installed: ALL_INSTALLED, allow: new Set() }), undefined, cmd);
+    }
+  });
+
+  it("honors AGENTIC_TOOLS_ALLOW=git-worktree and AGENTIC_STD_TOOL for git worktree list", () => {
+    assert.equal(
+      firstMatch("git worktree list", { installed: ALL_INSTALLED, allow: new Set(["git-worktree"]) }),
+      undefined,
+    );
+    assert.equal(
+      firstMatch("AGENTIC_STD_TOOL='need raw git porcelain' git worktree list --porcelain", {
+        installed: ALL_INSTALLED,
+        allow: new Set(),
+      }),
+      undefined,
+    );
+  });
+
+  it("redirects jq/jaq/bjq on .jsonl/.ndjson files to `cjsonl` when installed", () => {
+    const m1 = firstMatch("jq '.status' logs/events.jsonl", { installed: ALL_INSTALLED, allow: new Set() });
+    assert.equal(m1?.tool, "jq");
+    assert.equal(m1?.use, "cjsonl");
+
+    const m2 = firstMatch("jaq -c 'select(.ok)' data.ndjson", { installed: ALL_INSTALLED, allow: new Set() });
+    assert.equal(m2?.tool, "jaq");
+    assert.equal(m2?.use, "cjsonl");
+
+    // Falls back to cjq when cjsonl is not installed
+    const m3 = firstMatch("jq '.status' logs/events.jsonl", {
+      installed: (t) => t === "cjq",
+      allow: new Set(),
+    });
+    assert.equal(m3?.use, "cjq");
+
+    // cjq itself is never blocked on .jsonl
+    assert.equal(firstMatch("cjq '.status' logs/events.jsonl", { installed: ALL_INSTALLED }), undefined);
+  });
+});
+
 describe("agentic-tools guard: shell syntax, wrappers, and passthroughs", () => {
   it("allows commands when replacement binary is not installed", () => {
     assert.equal(firstStandardTool("grep foo bar", { installed: NONE_INSTALLED }), undefined);
     assert.equal(firstStandardTool("cat a | sort | uniq | wc -l", { installed: NONE_INSTALLED }), undefined);
+    assert.equal(firstStandardTool("git worktree list", { installed: NONE_INSTALLED }), undefined);
   });
 
   it("allows C23 agentic tools themselves", () => {
@@ -137,7 +196,6 @@ describe("agentic-tools guard: shell syntax, wrappers, and passthroughs", () => 
       firstStandardTool("env AGENTIC_STD_TOOL='testing GNU flag' gsed -n '1p' a", { installed: ALL_INSTALLED }),
       undefined,
     );
-    // Empty override does not bypass
     assert.equal(
       firstStandardTool("AGENTIC_STD_TOOL='' jq . a.json", { installed: ALL_INSTALLED }),
       "jq",
@@ -152,26 +210,58 @@ describe("agentic-tools guard: shell syntax, wrappers, and passthroughs", () => 
 });
 
 describe("Pi extension & standalone hook integration", () => {
-  it("blocks bash and bg_run tool_call events and ignores non-shell tools", () => {
-    let handler: ((event: { toolName: string; input: Record<string, unknown> }) => unknown) | undefined;
+  it("buildPromptHint lists only installed tools and returns undefined when none are installed", () => {
+    assert.equal(buildPromptHint({ installed: NONE_INSTALLED }), undefined);
+
+    const partial = buildPromptHint({ installed: (t) => t === "cjsonl" || t === "cwt" || t === "crg" });
+    assert.ok(partial);
+    assert.match(partial, /`crg`/);
+    assert.match(partial, /`cjsonl`/);
+    assert.match(partial, /`cwt`/);
+    assert.doesNotMatch(partial, /`csort`/);
+
+    const full = buildPromptHint({ installed: ALL_INSTALLED });
+    assert.ok(full);
+    for (const tool of ["crg", "cfd", "cdu", "cawk", "cjq", "cyq", "csd", "ctypos", "csed", "csort", "cuniq", "cwc", "cjsonl", "cwt", "cflock"]) {
+      assert.match(full, new RegExp(`\`${tool}\\b`));
+    }
+  });
+
+  it("registers both before_agent_start and tool_call handlers", () => {
+    const handlers = new Map<string, (event: Record<string, unknown>) => unknown>();
     const fakePi = {
-      on(name: string, fn: (event: { toolName: string; input: Record<string, unknown> }) => unknown) {
-        if (name === "tool_call") handler = fn;
+      on(name: string, fn: (event: Record<string, unknown>) => unknown) {
+        handlers.set(name, fn);
       },
     };
     agenticToolsExtension(fakePi as never);
-    assert.ok(handler, "extension should register a tool_call listener");
+    assert.ok(handlers.has("before_agent_start"), "should register before_agent_start");
+    assert.ok(handlers.has("tool_call"), "should register tool_call");
 
     // Non-shell tools always pass
-    assert.equal(handler({ toolName: "read", input: { path: "grep" } }), undefined);
+    assert.equal(handlers.get("tool_call")!({ toolName: "read", input: { path: "grep" } }), undefined);
 
-    // Check against an installed binary if `cwc` is on PATH, else verify checkCommand directly
+    // Direct checkCommand verification
     const verdict = checkCommand("wc -l README.md", { installed: ALL_INSTALLED });
     assert.equal(verdict?.block, true);
     assert.equal(verdict?.tool, "wc");
+    assert.equal(verdict?.use, "cwc");
+
+    // before_agent_start populates systemPromptOptions.sections if any tool is installed on host
+    const sections: Record<string, string> = {};
+    handlers.get("before_agent_start")!({ systemPromptOptions: { sections } });
+    if (buildPromptHint()) {
+      assert.ok(typeof sections["agentic_tools"] === "string" && sections["agentic_tools"].includes("agentic"));
+    }
+
+    // before_agent_start fallback appends to systemPrompt string
+    const fallback = handlers.get("before_agent_start")!({ systemPrompt: "BASE" }) as { systemPrompt?: string } | undefined;
+    if (buildPromptHint()) {
+      assert.ok(fallback?.systemPrompt?.startsWith("BASE\n\n"));
+    }
   });
 
-  it("standalone Claude Code hook exits 2 on blocked tool and 0 on allowed command", () => {
+  it("standalone Claude Code hook exits 0 on allowed or bypassed commands", () => {
     const hookPath = fileURLToPath(new URL("../hooks/agentic-tools-hook.ts", import.meta.url));
     const ok = spawnSync(process.execPath, [hookPath], {
       input: JSON.stringify({ tool_name: "Bash", tool_input: { command: "echo hello" } }),
