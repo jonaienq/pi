@@ -1,0 +1,40 @@
+{
+  "name": "@jonaienq/pi",
+  "version": "0.1.0",
+  "description": "Pi extension and shell-command hook enforcing the jonaienq/agentic C23 CLI toolkit (crg, cfd, cdu, cawk, cjq, cyq, csd, cflock, ctypos, csed, csort, cuniq, cwc).",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "pi-package",
+    "pi",
+    "pi-extension",
+    "agentic",
+    "cli",
+    "hooks"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jonaienq/pi.git"
+  },
+  "homepage": "https://github.com/jonaienq/pi#readme",
+  "bugs": {
+    "url": "https://github.com/jonaienq/pi/issues"
+  },
+  "scripts": {
+    "test": "node --test test/guard.test.ts",
+    "test:bun": "bun test test/guard.test.ts"
+  },
+  "pi": {
+    "extensions": [
+      "./extensions"
+    ]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "peerDependenciesMeta": {
+    "@earendil-works/pi-coding-agent": {
+      "optional": true
+    }
+  }
+}

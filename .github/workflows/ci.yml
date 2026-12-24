@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run tests with Node
+        run: node --test test/guard.test.ts
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Run tests with Bun
+        run: bun test test/guard.test.ts
