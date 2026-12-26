@@ -1,6 +1,8 @@
 # pi
 
-Pi extension and Claude Code `PreToolUse` hook enforcing all **15** tools in **[`jonaienq/agentic`](https://github.com/jonaienq/agentic)** (`crg`, `cfd`, `cdu`, `cawk`, `cjq`, `cyq`, `cflock`, `csd`, `cjsonl`, `ctypos`, `cwt`, `csed`, `csort`, `cuniq`, `cwc`).
+Two Pi extensions in one package: a guard for the `agentic` command line tools, and [`x_read`](#x_read-read-an-xtwitter-post), which reads X/Twitter posts.
+
+The guard is a Pi extension and Claude Code `PreToolUse` hook enforcing all **15** tools in **[`jonaienq/agentic`](https://github.com/jonaienq/agentic)** (`crg`, `cfd`, `cdu`, `cawk`, `cjq`, `cyq`, `cflock`, `csd`, `cjsonl`, `ctypos`, `cwt`, `csed`, `csort`, `cuniq`, `cwc`).
 
 - **`before_agent_start` (Pi):** Injects a compact prompt section listing the installed `agentic` tools on `PATH` (including `cjsonl`, `cwt`, and `cflock`).
 - **`tool_call` / `PreToolUse`:** Intercepts legacy shell commands whenever their C23 replacement is executable on `PATH`, blocking with a one-line redirect and flag summary.
@@ -82,11 +84,25 @@ Escape hatches:
 - **Disable prompt section:** `export AGENTIC_TOOLS_NO_PROMPT=1`
 - **Disable globally:** `export AGENTIC_TOOLS_DISABLE=1`
 
+## `x_read`: Read an X/Twitter Post
+
+[`extensions/x-read.ts`](extensions/x-read.ts) gives the model one tool. Its input is a post link (`x.com` or `twitter.com`). It returns the text, author, date, counts, quoted post and media links, with a thumbnail image link for videos.
+
+- **No login or API key.** It sends the handle and post ID to the third-party [FxTwitter API](https://github.com/FxEmbed/FxEmbed) (`api.fxtwitter.com`), and nothing else from the link.
+- **Single public posts only.** No profiles, searches, reply threads or protected accounts.
+- **Posts are untrusted text.** The output says so, quotes every line of the post and drops control characters.
+
+To install only the guard, filter the package in Pi's `settings.json`:
+
+```json
+{ "packages": [{ "source": "git:github.com/jonaienq/pi", "extensions": ["extensions/agentic-tools.ts"] }] }
+```
+
 ## Tests
 
 ```sh
-node --test test/guard.test.ts
-bun test test/guard.test.ts
+npm test
+bun run test:bun
 ```
 
 ## License

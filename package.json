@@ -1,7 +1,7 @@
 {
   "name": "@jonaienq/pi",
-  "version": "0.2.0",
-  "description": "Pi extension and shell-command hook enforcing all 15 jonaienq/agentic C23 CLI tools (crg, cfd, cdu, cawk, cjq, cyq, cflock, csd, cjsonl, ctypos, cwt, csed, csort, cuniq, cwc).",
+  "version": "0.3.0",
+  "description": "Pi extension and shell-command hook enforcing all 15 jonaienq/agentic C23 CLI tools (crg, cfd, cdu, cawk, cjq, cyq, cflock, csd, cjsonl, ctypos, cwt, csed, csort, cuniq, cwc), plus an x_read tool that reads X/Twitter posts.",
   "type": "module",
   "license": "MIT",
   "keywords": [
@@ -21,8 +21,8 @@
     "url": "https://github.com/jonaienq/pi/issues"
   },
   "scripts": {
-    "test": "node --test test/guard.test.ts",
-    "test:bun": "bun test test/guard.test.ts"
+    "test": "node --test test/*.test.ts",
+    "test:bun": "bun test test"
   },
   "pi": {
     "extensions": [

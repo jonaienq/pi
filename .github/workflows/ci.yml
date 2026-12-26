@@ -16,9 +16,9 @@ jobs:
           node-version: "22"
 
       - name: Run tests with Node
-        run: node --test test/guard.test.ts
+        run: npm test
 
       - uses: oven-sh/setup-bun@v2
 
       - name: Run tests with Bun
-        run: bun test test/guard.test.ts
+        run: bun run test:bun
