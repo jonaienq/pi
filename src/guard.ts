@@ -29,20 +29,20 @@ export interface GuardMatch {
 }
 
 const SEARCH =
-  "patterns are regex by default (no -E); searches directories recursively without -r; `git grep` stays";
-const FD_HINT = "fd-like flags; positional [PATTERN] [PATH...], so path-only uses `.` or --search-path";
-const FIND_HINT = "for example `cfd -e md '' docs`, -t f, -d 2; -u also lists hidden and ignored files";
+  "patterns are regex by default (-E accepted as no-op); searches directories recursively without -r; `git grep` stays";
+const FD_HINT = "fd-like flags; positional [PATTERN] [PATH...] (or a single existing dir)";
+const FIND_HINT = "for example `cfd -e md '' docs` or `cfd -t f docs`, -d 2; -u also lists hidden and ignored files";
 const DU_HINT =
   "always pass `--no-tui` in scripts/agents (its TUI can delete); `--json` prints disk_bytes, apparent_bytes and total_entries";
 const AWK_HINT =
   "POSIX awk bytecode VM, without gawk-only gensub/asort/systime/strftime; `--safe` disables shell commands and file writes";
-const JQ_HINT = "jq-compatible filters, without `--stream`; `-r`, `-c`, `-s`, `--arg`, `--argjson`, `paths` and `getpath` work";
+const JQ_HINT = "jq-compatible filters including `--stream`, `-r`, `-c`, `-s`, `--arg`, `--argjson`, `paths` and `getpath`";
 const JSONL_HINT =
   "zero-DOM streaming JSONL slicer (`-w 'k>=v'`, `--since`, `-f a,b`, `-c`, `--tail N`, `--stats field -g key`); use `cjq` for arbitrary jq transforms";
-const YQ_HINT = "YAML 1.2 + TOML 1.0 + JSON query/edit (`-p`/`-o`, `-d N`, `-r`, `-i`)";
+const YQ_HINT = "YAML 1.2 + TOML 1.0 + JSON/JSONL query/edit (`-p`/`-o`, `-d N`, `-r`, `-s`, `-i`)";
 const SD_HINT = "parallel literal (`-F`) + PCRE2 search-and-replace with `--dry-run`/`--diff` and atomic `-i`";
 const FLOCK_HINT = "portable macOS/Linux `flock(2)` with fractional `-w`/`--timeout`, `-o`, and `--status --json`";
-const TYPOS_HINT = "`_typos.toml`-compatible parallel typo checker (`--format brief|long|json`, `--diff`, `-w`)";
+const TYPOS_HINT = "`_typos.toml`-compatible parallel typo checker (`--color never|auto|always`, `--format brief|long|json`, `--diff`, `-w`)";
 const WT_HINT = "zero-subprocess parallel git worktree, status & disk scanner (`cwt -w`, `cwt --json -w`, `cwt --size`)";
 const SED_HINT = "GNU/POSIX streaming sed (`-n`, `-e`, `-f`, `-E`/`-r`, `-i[SUFFIX]`, `-z`) with SIMD + parallel chunk fast paths";
 const SORT_HINT = "parallel radix + introsort (`-r`, `-n`, `-g`, `-h`, `-V`, `-f`, `-b`, `-d`, `-u`, `-s`, `-c`/`-C`, `-m`, `-t`, `-k`, `-o`, `-z`, `-S`)";
