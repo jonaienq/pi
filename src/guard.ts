@@ -29,9 +29,9 @@ export interface GuardMatch {
 }
 
 const SEARCH =
-  "patterns are regex by default (-E accepted as no-op); searches directories recursively without -r; `git grep` stays";
-const FD_HINT = "fd-like flags; positional [PATTERN] [PATH...] (or a single existing dir)";
-const FIND_HINT = "for example `cfd -e md '' docs` or `cfd -t f docs`, -d 2; -u also lists hidden and ignored files";
+  "patterns are regex by default (`-E` accepted); searches directories recursively without `-r`; `git grep` stays";
+const FD_HINT = "fd-like flags; positional `[PATTERN] [PATH...]` or a single existing directory";
+const FIND_HINT = "for example `cfd -e md '' docs` or `cfd -t f docs`, `-d 2`; `-u` includes hidden and ignored files";
 const DU_HINT =
   "always pass `--no-tui` in scripts/agents (its TUI can delete); `--json` prints disk_bytes, apparent_bytes and total_entries";
 const AWK_HINT =

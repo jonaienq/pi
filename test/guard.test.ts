@@ -189,7 +189,9 @@ describe("agentic-tools guard: shell syntax, wrappers, and passthroughs", () => 
 
   it("honors AGENTIC_STD_TOOL per-command override", () => {
     assert.equal(
-      firstStandardTool("AGENTIC_STD_TOOL='needs --stream' jq --stream . big.json", { installed: ALL_INSTALLED }),
+      firstStandardTool("AGENTIC_STD_TOOL='needs gawk gensub' gawk '{print gensub(/a/,\"b\",\"g\")}' big.txt", {
+        installed: ALL_INSTALLED,
+      }),
       undefined,
     );
     assert.equal(
