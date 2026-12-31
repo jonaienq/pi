@@ -43,7 +43,7 @@ const YQ_HINT = "YAML 1.2 + TOML 1.0 + JSON/JSONL query/edit (`-p`/`-o`, `-d N`,
 const SD_HINT = "parallel literal (`-F`) + PCRE2 search-and-replace with `--dry-run`/`--diff` and atomic `-i`";
 const FLOCK_HINT = "portable macOS/Linux `flock(2)` with fractional `-w`/`--timeout`, `-o`, and `--status --json`";
 const TYPOS_HINT = "`_typos.toml`-compatible parallel typo checker (`--color never|auto|always`, `--format brief|long|json`, `--diff`, `-w`)";
-const WT_HINT = "zero-subprocess parallel git worktree, status & disk scanner (`cwt -w`, `cwt --json -w`, `cwt --size`)";
+const WT_HINT = "zero-subprocess parallel git worktree, status & disk scanner (`cwt --pulse --json`, `cwt -w`, `cwt --size`)";
 const SED_HINT = "GNU/POSIX streaming sed (`-n`, `-e`, `-f`, `-E`/`-r`, `-i[SUFFIX]`, `-z`) with SIMD + parallel chunk fast paths";
 const SORT_HINT = "parallel radix + introsort (`-r`, `-n`, `-g`, `-h`, `-V`, `-f`, `-b`, `-d`, `-u`, `-s`, `-c`/`-C`, `-m`, `-t`, `-k`, `-o`, `-z`, `-S`)";
 const UNIQ_HINT = "parallel SIMD uniq (`-c`, `-d`, `-D`, `-u`, `-i`, `-f`, `-s`, `-w`, `-z`) plus `-U`/`--unsorted` and `--top N`";
@@ -522,8 +522,8 @@ export function buildPromptHint(opts: { installed?: (tool: string) => boolean } 
   if (dropIns.length > 0) lines.push(`- Drop-in replacements: ${dropIns.join(", ")}.`);
 
   const workflow: string[] = [];
-  if (have.has("cjsonl")) workflow.push("`cjsonl` (zero-DOM JSONL/NDJSON filter `-w`, `-f`, `--since`, `--tail`, exact `p50`–`p999` `--stats -g`)");
-  if (have.has("cwt")) workflow.push("`cwt` (zero-subprocess git worktree, status & `--size` scanner instead of `git worktree list`)");
+  if (have.has("cjsonl")) workflow.push("`cjsonl` (zero-DOM JSONL/NDJSON filter `-w`, `-f`, `--since`, reverse-seek `--tail` / `--last-ts`, exact `p50`–`p999` `--stats -g`)");
+  if (have.has("cwt")) workflow.push("`cwt` (zero-subprocess parallel git worktree & status scanner: `cwt --pulse --json` / `cwt -w -u -a -s`)");
   if (have.has("cflock")) workflow.push("`cflock` (portable macOS/Linux `flock(2)` with `-w` timeout & `--status --json`)");
   if (workflow.length > 0) lines.push(`- Agentic workflow tools: ${workflow.join("; ")}.`);
 
